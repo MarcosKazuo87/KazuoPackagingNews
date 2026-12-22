@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-22T02:38:24.887061+00:00",
-  "total_items": 44,
-  "new_in_last_run": 44,
+  "updated_at": "2026-12-22T10:43:45.677040+00:00",
+  "total_items": 50,
+  "new_in_last_run": 6,
   "items": [
     {
       "id": "ed9ab6ac1701",
@@ -11,6 +11,17 @@
       "source": "Clientes Finais & Demanda",
       "category": "Mercado, Comercial e Clientes Finais",
       "published_at": "2026-12-20T17:03:00+00:00",
+      "lang": "pt",
+      "translated": false
+    },
+    {
+      "id": "70631c12c0d3",
+      "title": "Parceria desenvolve primeira embalagem flexível para alimentos - Rádio Guaíba",
+      "summary": "Parceria desenvolve primeira embalagem flexível para alimentos&nbsp;&nbsp;Rádio Guaíba",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNWlowaVljU0ZRRExFcUdPUU1HTGR2OXFFQTN6LTltNzh1bldxVms3VXJXc1NHX0lFWjNUbDNoQlZBVlVUWFVGNmFzSGNUcnhneE9iUGNnQjd4T2pIbnVvTVpieVF5OW5wamtRaGNFNXNFWHlrMlcybEZMcmhjQWVxbFpXR0RkekpNa2NsQ2NB?oc=5",
+      "source": "ABIEF - Embalagens Flexíveis",
+      "category": "Mercado, Comercial e Clientes Finais",
+      "published_at": "2026-12-18T08:00:00+00:00",
       "lang": "pt",
       "translated": false
     },
@@ -103,6 +114,17 @@
       "translated": false
     },
     {
+      "id": "456bafb4ee10",
+      "title": "Nestlé lidera investimento publicitário em outubro - SAPO",
+      "summary": "Nestlé lidera investimento publicitário em outubro&nbsp;&nbsp;SAPO",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNbVRfeDBoNGROaHVmZ2tRZ3BuSWtsenlPUUJQVkxkcFpWOHhEYzNvMGYzN0pVbVVDLW55RDZKcTM3elhFMXp0bXA4aEtWbkhJR3FrUEh3TzJyZ25hb1VMVkYxUWtTamRpdFcwcHdtb0ctSlF0cFlLcEEwWlVfTlNlN2o4NGNha2VaaHNQVlhET3dhNGx1OEdnbUUwamI4UVE?oc=5",
+      "source": "Clientes Finais & Demanda",
+      "category": "Mercado, Comercial e Clientes Finais",
+      "published_at": "2026-11-23T08:00:00+00:00",
+      "lang": "pt",
+      "translated": false
+    },
+    {
       "id": "45482a319fcf",
       "title": "Após encontro com Anastasia, executivo da Nestlé comenta possibilidade de abrir nova fábrica em Minas - Agência Minas",
       "summary": "Após encontro com Anastasia, executivo da Nestlé comenta possibilidade de abrir nova fábrica em Minas&nbsp;&nbsp;Agência Minas",
@@ -158,6 +180,17 @@
       "translated": false
     },
     {
+      "id": "8a615c4090f5",
+      "title": "Nova fábrica digital da Mars transforma Tailândia num hub regional de Pringles - Supply Chain Magazine",
+      "summary": "Nova fábrica digital da Mars transforma Tailândia num hub regional de Pringles&nbsp;&nbsp;Supply Chain Magazine",
+      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQbG1wY1pELWdMRkN2MTUtd3U5cmU2eFlHVV9YVUcxVldYcl8zcjVoQXpqMTM4a0RnV2ZkdTBQdXVDQ3pmaVVUekhMUTFMRFpKMFN2RTNwREpmR2FuSDVqLTIzalJiMEhzVDRHMWdzWVVIRm50TnpNOE16UWhTd3lhN0M3VGdmbzA5SXhOZnVpVEFYcUx1VDJyVS02VGlwdzFrREZrZldQODJIRUhzWUF4a2s1R2pWWEJlaE5XTEhRRkVsM1k?oc=5",
+      "source": "Clientes Finais & Demanda",
+      "category": "Mercado, Comercial e Clientes Finais",
+      "published_at": "2026-09-29T07:00:00+00:00",
+      "lang": "pt",
+      "translated": false
+    },
+    {
       "id": "6f792029231b",
       "title": "Bobst India’s view of Indian flexible packaging growth - Packaging South Asia",
       "summary": "Bobst India’s view of Indian flexible packaging growth&nbsp;&nbsp;Packaging South Asia",
@@ -180,6 +213,17 @@
       "translated": false
     },
     {
+      "id": "a4f9f2cbb618",
+      "title": "Nestlé reforça aposta no Brasil com investimento de R$ 2 bilhões em nutrição e saúde até 2028 - Porto Ferreira Hoje",
+      "summary": "Nestlé reforça aposta no Brasil com investimento de R$ 2 bilhões em nutrição e saúde até 2028&nbsp;&nbsp;Porto Ferreira Hoje",
+      "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxOOUlISTF2N0hYLVNoQ2xZTUY0MTZfajVFcXRPc29ZRGdidTNLdkhlUGlQV3JJVEhmV0xzck5MRlVPVkN5Tm1XUmlpWGxWYmhYSERPaXJJQ2NCNUdlai0ydE9SMUtvemF6TXhPOWZJWmNuVHBFRFRjSnVmMFF1ZUtjejJJeFQ5RFRxX0I5ZE13RjlTTENkYkxCOExRZDgwbHZqWm5IR2JkQ05XcjBwamc2d2FjYU1yZHVaSWVwMjIxc01vRVpaaTd4STcxa3ZUM3pSVUxpblFBeExNSTI5UmFwa0Nodw?oc=5",
+      "source": "Clientes Finais & Demanda",
+      "category": "Mercado, Comercial e Clientes Finais",
+      "published_at": "2026-09-13T07:00:00+00:00",
+      "lang": "pt",
+      "translated": false
+    },
+    {
       "id": "184a3da531fe",
       "title": "Nestlé faz investimento bilionário na divisão de Nutrição e Saúde no Brasil - SA+ Ecossistema de Varejo",
       "summary": "Nestlé faz investimento bilionário na divisão de Nutrição e Saúde no Brasil&nbsp;&nbsp;SA+ Ecossistema de Varejo",
@@ -187,6 +231,17 @@
       "source": "Clientes Finais & Demanda",
       "category": "Mercado, Comercial e Clientes Finais",
       "published_at": "2026-09-04T07:00:00+00:00",
+      "lang": "pt",
+      "translated": false
+    },
+    {
+      "id": "1344087b434a",
+      "title": "Nestlé investirá R$ 7 bilhões no Brasil até 2028 e prepara nova fábrica em Minas Gerais - Portal IN - Pompeu Vasconcelos",
+      "summary": "Nestlé investirá R$ 7 bilhões no Brasil até 2028 e prepara nova fábrica em Minas Gerais&nbsp;&nbsp;Portal IN - Pompeu Vasconcelos",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNZ0RhcExDdVR5NVRha0ZKMnB2RVpLRlRJV2tVVUhiZExsenUyU3k1MFNxRjFJYlJYMFZHbWlQWEhEVmhVOEdjRFdzSURqWVVDLXVpck9sTlNzaTQ1SjRlb2g5SVpuLVFaYm02QVpnT2RlZDlIbkxtcTNhWERvaEU3NTVKb2NONFdBNDMzSW14ZGk1azhSTExfV1pDRUNyRDBsekllWTEydkhPa1dtN2V4LUlMc3VCRlI3Z2NCc0lUcEhpQQ?oc=5",
+      "source": "Clientes Finais & Demanda",
+      "category": "Mercado, Comercial e Clientes Finais",
+      "published_at": "2026-09-03T07:00:00+00:00",
       "lang": "pt",
       "translated": false
     },
@@ -352,6 +407,17 @@
       "source": "ABIEF - Embalagens Flexíveis",
       "category": "Mercado, Comercial e Clientes Finais",
       "published_at": "2026-08-17T07:00:00+00:00",
+      "lang": "pt",
+      "translated": false
+    },
+    {
+      "id": "bfbe3c05f2c7",
+      "title": "Danone amplia fábrica em MG com nova linha voltada a produtos ricos em proteína - Times Brasil | CNBC",
+      "summary": "Danone amplia fábrica em MG com nova linha voltada a produtos ricos em proteína&nbsp;&nbsp;Times Brasil | CNBC",
+      "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNTWdkU1Rpa25aQmxLd2ktbnJWS0ItempPT3BfUVBlZGVOaXFnU05zNkJKQjJvUV9fWWF3dE1SZ2xTRS1GWEdoYmhHeWJ1bjNoMy1SRGFDU1FacjMxMC1RT1RMTnhmSTZCNVU0eDM3VGhoZEExakJWaGtHYjNzb044Z1o0OTdIZDNadGt2RktUQ25TeEo0ZDJHenVxTTZhSE1kMHNRbU5kZ2t1akVCOHdlWUV5anJiU3BYUGc4eHdjeDQ0eGZpQ3c?oc=5",
+      "source": "Clientes Finais & Demanda",
+      "category": "Mercado, Comercial e Clientes Finais",
+      "published_at": "2026-08-06T07:00:00+00:00",
       "lang": "pt",
       "translated": false
     },
