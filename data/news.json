@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-22T10:43:45.677040+00:00",
-  "total_items": 50,
-  "new_in_last_run": 6,
+  "updated_at": "2026-12-22T16:44:04.743935+00:00",
+  "total_items": 51,
+  "new_in_last_run": 1,
   "items": [
     {
       "id": "ed9ab6ac1701",
@@ -165,6 +165,17 @@
       "source": "ABIEF - Embalagens Flexíveis",
       "category": "Mercado, Comercial e Clientes Finais",
       "published_at": "2026-10-07T07:00:00+00:00",
+      "lang": "pt",
+      "translated": false
+    },
+    {
+      "id": "17ceb63f58a6",
+      "title": "Braskem fornece solução de origem renovável para nova linha de colchões sustentáveis e circulares da Innovak - Braskem",
+      "summary": "Braskem fornece solução de origem renovável para nova linha de colchões sustentáveis e circulares da Innovak&nbsp;&nbsp;Braskem",
+      "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOV25jSHlwTl9JcjloRmdTMFkzbDBTQWRXaVNYNjEwMDhzQ09aUGdQbXd2R1hVYVpRMlNqY2JMZ0sxYjNnSEMyUmxGcUNTcXpJME02d081dEZzYV8wcmFSQUxZVjlYWVloRGk3d1NncG00V2lfMjdGaHBhaG80N2tVSHdjenJodUlWcHVObl9xYVFBZHZSWWJBYklhQ2tsa1FlT09KaVJydS10SGVVeGhtV2pYNUJvVHMxaE5LLWRxalM1eVB3eUhTSl9qdnB3MG1IZ0J5ZmJHb2sxUG1qUW9xSEhWQUFYUQ?oc=5",
+      "source": "Resinas, Filmes & Insumos",
+      "category": "Matérias-Primas e Insumos",
+      "published_at": "2026-10-06T13:01:40+00:00",
       "lang": "pt",
       "translated": false
     },
