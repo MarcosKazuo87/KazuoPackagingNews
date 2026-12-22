@@ -1,4 +1,3 @@
-.github/workflows/update.yml
 name: Atualizar Noticias Embalagens Flexiveis
 
 on:
