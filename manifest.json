@@ -1,0 +1,9 @@
+{
+  "name": "FlexPack QC News",
+  "short_name": "FlexPack News",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0284c7",
+  "description": "Agregador diário de notícias de embalagens flexíveis e controle de qualidade."
+}

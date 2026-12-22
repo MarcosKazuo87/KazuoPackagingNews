@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0284c7" />
+  <link rel="manifest" href="manifest.json" />
+  <title>FlexPack QC News</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --like:#ef4444; --save:#eab308; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+    header { position:sticky; top:0; z-index:10; background:#0f172aee; backdrop-filter:blur(8px); padding:12px 16px; border-bottom:1px solid #334155; }
+    header h1 { margin:0; font-size:1.1rem; color:var(--accent); }
+    .meta { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+    .controls { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    select, input { background:var(--card); color:var(--text); border:1px solid #334155; border-radius:8px; padding:6px 10px; font-size:0.85rem; }
+    input { flex:1; min-width:140px; }
+    main { max-width:900px; margin:0 auto; padding:12px 16px 40px; display:grid; gap:12px; }
+    .card { background:var(--card); border:1px solid #334155; border-radius:12px; padding:14px; }
+    .badge { display:inline-block; font-size:0.7rem; padding:2px 8px; border-radius:999px; background:#0284c733; color:var(--accent); margin-right:6px; margin-bottom:6px; }
+    .badge.en { background:#a855f733; color:#d8b4fe; }
+    .card h2 { margin:4px 0 6px; font-size:1rem; line-height:1.35; }
+    .card h2 a { color:var(--text); text-decoration:none; }
+    .card p { margin:0 0 10px; font-size:0.85rem; color:var(--muted); line-height:1.4; }
+    .footer { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.75rem; color:var(--muted); }
+    .actions { display:flex; gap:8px; }
+    button { background:#334155; color:var(--text); border:none; border-radius:8px; padding:5px 10px; font-size:0.8rem; cursor:pointer; }
+    button.liked { background:var(--like); color:#fff; }
+    button.saved { background:var(--save); color:#0f172a; font-weight:600; }
+    .empty { text-align:center; color:var(--muted); padding:32px 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FlexPack QC News</h1>
+    <div class="meta" id="updatedAt">Carregando...</div>
+    <div class="controls">
+      <input type="search" id="searchInput" placeholder="Buscar empresa, norma, filme..." />
+      <select id="categoryFilter">
+        <option value="ALL">Todas as categorias</option>
+        <option value="Normas, Qualidade e Laboratório">Normas, Qualidade e Lab</option>
+        <option value="Mercado, Comercial e Clientes Finais">Mercado & Clientes Finais</option>
+        <option value="Convertedores e Concorrência">Convertedores & Concorrência</option>
+        <option value="Matérias-Primas e Insumos">Matérias-Primas & Insumos</option>
+        <option value="Máquinas, Processos e Tecnologia">Máquinas & Tecnologia</option>
+      </select>
+      <select id="periodFilter">
+        <option value="ALL">Todos (até 6 meses)</option>
+        <option value="1">Ontem / 24h</option>
+        <option value="7">Últimos 7 dias</option>
+        <option value="30">Último mês</option>
+        <option value="180">Últimos 6 meses</option>
+        <option value="LIKED">❤️ Curtidas (protegidas)</option>
+        <option value="SAVED">🔖 Ler Depois (protegidas)</option>
+      </select>
+    </div>
+  </header>
+  <main id="newsList"></main>
+
+  <script>
+    const LIKES_KEY = "flexpack_likes_v1";
+    const SAVED_KEY = "flexpack_saved_v1";
+    let allItems = [];
+
+    const loadMap = (k) => JSON.parse(localStorage.getItem(k) || "{}");
+    const saveMap = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    function toggleItem(key, item) {
+      const map = loadMap(key);
+      if (map[item.id]) delete map[item.id];
+      else map[item.id] = item;
+      saveMap(key, map);
+      render();
+    }
+
+    function render() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const cat = document.getElementById("categoryFilter").value;
+      const period = document.getElementById("periodFilter").value;
+      const likes = loadMap(LIKES_KEY);
+      const saved = loadMap(SAVED_KEY);
+      const now = Date.now();
+
+      let list = [...allItems];
+      if (period === "LIKED") list = Object.values(likes);
+      else if (period === "SAVED") list = Object.values(saved);
+      else if (period !== "ALL") {
+        const ms = Number(period) * 86400000;
+        list = list.filter((i) => (now - new Date(i.published_at).getTime()) <= ms);
+      }
+
+      if (cat !== "ALL") list = list.filter((i) => i.category === cat);
+      if (q) list = list.filter((i) => (`${i.title} ${i.summary} ${i.source}`).toLowerCase().includes(q));
+
+      const container = document.getElementById("newsList");
+      if (!list.length) {
+        container.innerHTML = `<div class="empty">Nenhuma notícia encontrada para este filtro.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((item) => {
+        const dt = new Date(item.published_at).toLocaleString("pt-BR");
+        const isLiked = !!likes[item.id];
+        const isSaved = !!saved[item.id];
+        const itemJson = encodeURIComponent(JSON.stringify(item));
+        return `
+          <article class="card">
+            <div>
+              <span class="badge">${item.category}</span>
+              ${item.translated ? '<span class="badge en">Traduzida (EN→PT)</span>' : ''}
+            </div>
+            <h2><a href="${item.url}" target="_blank" rel="noopener">${item.title}</a></h2>
+            <p>${item.summary || ""}</p>
+            <div class="footer">
+              <span>${item.source} • ${dt}</span>
+              <div class="actions">
+                <button class="${isLiked ? 'liked' : ''}" onclick="toggleItem('${LIKES_KEY}', JSON.parse(decodeURIComponent('${itemJson}')))">❤️ ${isLiked ? 'Curtida' : 'Curtir'}</button>
+                <button class="${isSaved ? 'saved' : ''}" onclick="toggleItem('${SAVED_KEY}', JSON.parse(decodeURIComponent('${itemJson}')))">🔖 ${isSaved ? 'Salva' : 'Ler depois'}</button>
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    async function init() {
+      const res = await fetch("data/news.json?t=" + Date.now());
+      const data = await res.json();
+      allItems = data.items || [];
+      document.getElementById("updatedAt").textContent =
+        `Atualizado: ${new Date(data.updated_at).toLocaleString("pt-BR")} • ${data.total_items} notícias`;
+      render();
+    }
+
+    ["searchInput", "categoryFilter", "periodFilter"].forEach((id) =>
+      document.getElementById(id).addEventListener("input", render)
+    );
+    init();
+  </script>
+</body>
+</html>
