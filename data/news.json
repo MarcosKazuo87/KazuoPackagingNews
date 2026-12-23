@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-22T22:35:58.814219+00:00",
-  "total_items": 51,
-  "new_in_last_run": 0,
+  "updated_at": "2026-12-23T10:44:25.893532+00:00",
+  "total_items": 52,
+  "new_in_last_run": 1,
   "items": [
     {
       "id": "ed9ab6ac1701",
@@ -517,6 +517,17 @@
       "source": "Global Flexible Packaging (EN)",
       "category": "Convertedores e Concorrência",
       "published_at": "2026-07-15T07:00:00+00:00",
+      "lang": "en",
+      "translated": true
+    },
+    {
+      "id": "620fce696fc6",
+      "title": "APPLIED Adhesives Named Exclusive US Distributor for Henkel Flexible Packaging - Packaging Strategies",
+      "summary": "APPLIED Adhesives Named Exclusive US Distributor for Henkel Flexible Packaging&nbsp;&nbsp;Packaging Strategies",
+      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQZUpyYklUSlo4RWNxeTF5U3VmZ3dxVHFXVjVOSWc1M1VrS2Jic2pCdF9rNzNONWZCZVFHYm9oeHBWa0htOE93SUhjS1VyLXkxNWZpMHJhXzk4eVFYdEc0MUZsOEljWGNWLTdUX3diNkhPdmJlX24waW16R2V2WWpUSFJiNmhubGRrRFpIeFFQSmhyd045U2hxNkU1OXVLZVRSdDVFZXloel9BcUNQdHRKR2JmN2I0bk5BMlF5b210cERZcFBZYmVzRnR3?oc=5",
+      "source": "Global Flexible Packaging (EN)",
+      "category": "Matérias-Primas e Insumos",
+      "published_at": "2026-07-10T07:00:00+00:00",
       "lang": "en",
       "translated": true
     },
