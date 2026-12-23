@@ -1,181 +1,219 @@
 import hashlib
 import json
-import os
 import re
+import urllib.request
 from datetime import datetime, timedelta, timezone
-from difflib import SequenceMatcher
-
+from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 import feedparser
-from deep_translator import GoogleTranslator
 
-CONFIG_PATH = "config.json"
-DATA_PATH = "data/news.json"
+ROOT = Path(__file__).resolve().parent.parent
+SOURCES_FILE = ROOT / "config" / "sources.json"
+PAYWALL_FILE = ROOT / "config" / "paywall-rules.json"
+DOCS_DATA = ROOT / "docs" / "data"
+ARCHIVE_DIR = DOCS_DATA / "archive"
+FEED_FILE = DOCS_DATA / "feed.json"
+ARCHIVE_INDEX_FILE = DOCS_DATA / "archive_index.json"
+
+DOCS_DATA.mkdir(parents=True, exist_ok=True)
+ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
+
+TRACKING_PARAMS = {
+    "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
+    "utm_id", "utm_name", "ref", "ref_src", "source", "src", "s",
+    "fbclid", "gclid", "mc_cid", "mc_eid", "igshid", "cmpid", "ocid"
+}
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (compatible; PersonalTechReader/1.0; +https://github.com)",
+    "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+}
 
 
-def load_json(path, default):
-    if os.path.exists(path):
-        with open(path, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return default
+def load_json(path: Path, default):
+    if not path.exists():
+        return default
+    with path.open("r", encoding="utf-8") as f:
+        return json.load(f)
 
 
-def save_json(path, data):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
+def save_json(path: Path, data):
+    with path.open("w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-def normalize_text(text):
-    text = (text or "").lower()
-    text = re.sub(r"<[^>]+>", " ", text)
-    text = re.sub(r"[^a-zà-ÿ0-9\s]", " ", text)
-    return re.sub(r"\s+", " ", text).strip()
-
-
-def is_spanish(text):
-    padded = f" {normalize_text(text)} "
-    spanish_hits = sum(1 for sw in CONFIG["spanish_stopwords"] if sw in padded)
-    return spanish_hits >= 2
-
-
-def is_blocked(text):
-    norm = normalize_text(text)
-    return any(b in norm for b in CONFIG["keywords"]["blocklist"])
-
-
-def has_relevance(text):
-    norm = normalize_text(text)
-    anchors = CONFIG["keywords"]["anchors_required"]
-    all_companies = [
-        c.lower()
-        for group in CONFIG["companies"].values()
-        for c in group
-    ]
-    has_anchor = any(a in norm for a in anchors)
-    has_company = any(c in norm for c in all_companies if len(c) >= 4)
-    has_biz = any(k in norm for k in CONFIG["keywords"]["business_and_market"])
-    has_qc = any(k in norm for k in CONFIG["keywords"]["quality_and_standards"])
-    return has_anchor or (has_company and (has_biz or has_qc))
-
-
-def classify(text):
-    norm = normalize_text(text)
-    if any(k in norm for k in CONFIG["keywords"]["quality_and_standards"]):
-        return "Normas, Qualidade e Laboratório"
-    if any(c.lower() in norm for c in CONFIG["companies"]["machinery_and_lab"]):
-        return "Máquinas, Processos e Tecnologia"
-    if any(c.lower() in norm for c in CONFIG["companies"]["resins_and_films"] + CONFIG["companies"]["inks_adhesives_varnishes"]):
-        return "Matérias-Primas e Insumos"
-    if any(c.lower() in norm for c in CONFIG["companies"]["converters"]):
-        return "Convertedores e Concorrência"
-    return "Mercado, Comercial e Clientes Finais"
-
-
-def translate_to_pt(text):
-    if not text:
-        return ""
+def canonical_url(url: str) -> str:
     try:
-        return GoogleTranslator(source="en", target="pt").translate(text[:450])
+        parsed = urlparse(url.strip())
+        netloc = parsed.netloc.lower()
+        for prefix in ("www.", "m.", "amp."):
+            if netloc.startswith(prefix):
+                netloc = netloc[len(prefix):]
+        query = sorted(
+            (k.lower(), v)
+            for k, v in parse_qsl(parsed.query)
+            if k.lower() not in TRACKING_PARAMS
+        )
+        clean_path = parsed.path.rstrip("/")
+        return urlunparse(("https", netloc, clean_path, "", urlencode(query), ""))
     except Exception:
-        return text
+        return url.strip().lower().rstrip("/")
 
 
-def is_duplicate(title, existing_titles, threshold):
-    norm_new = normalize_text(title)
-    for old in existing_titles:
-        if SequenceMatcher(None, norm_new, normalize_text(old)).ratio() >= threshold:
+def norm_title(title: str) -> str:
+    t = re.sub(r"\s+", " ", title.lower().strip())
+    t = re.sub(r"[^\w\sà-ÿ]", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def make_id(url: str) -> str:
+    return hashlib.sha1(url.encode("utf-8")).hexdigest()[:12]
+
+
+def is_paywalled(url: str, title: str, rules: dict) -> bool:
+    u_low = url.lower()
+    t_low = title.lower()
+    domain = urlparse(u_low).netloc.lower()
+    if domain.startswith("www."):
+        domain = domain[4:]
+
+    for d in rules.get("blocked_domains", []):
+        if domain == d or domain.endswith("." + d):
+            return True
+    for kw in rules.get("blocked_path_keywords", []):
+        if kw in u_low:
+            return True
+    for kw in rules.get("blocked_title_keywords", []):
+        if kw in t_low:
             return True
     return False
 
 
-def parse_date(entry):
-    if getattr(entry, "published_parsed", None):
-        return datetime(*entry.published_parsed[:6], tzinfo=timezone.utc)
-    if getattr(entry, "updated_parsed", None):
-        return datetime(*entry.updated_parsed[:6], tzinfo=timezone.utc)
-    return datetime.now(timezone.utc)
+def parse_entry_date(entry, now: datetime) -> datetime:
+    for attr in ("published_parsed", "updated_parsed"):
+        dt_struct = getattr(entry, attr, None)
+        if dt_struct and len(dt_struct) >= 6:
+            try:
+                return datetime(*dt_struct[:6], tzinfo=timezone.utc)
+            except ValueError:
+                pass
+    return now
+
+
+def fetch_feed_with_headers(url: str, timeout: int = 15):
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read()
+    return feedparser.parse(raw)
 
 
 def main():
-    global CONFIG
-    CONFIG = load_json(CONFIG_PATH, {})
-    existing = load_json(DATA_PATH, {"updated_at": "", "items": []})
-    items = existing.get("items", [])
+    sources = load_json(SOURCES_FILE, [])
+    paywall_rules = load_json(PAYWALL_FILE, {})
+    existing_items = load_json(FEED_FILE, {}).get("items", [])
 
-    # Limpeza automática > 6 meses (180 dias)
-    cutoff = datetime.now(timezone.utc) - timedelta(days=CONFIG.get("retention_days", 180))
-    items = [
-        item for item in items
-        if datetime.fromisoformat(item["published_at"].replace("Z", "+00:00")) >= cutoff
-    ]
+    now = datetime.now(timezone.utc)
+    cutoff_60d = now - timedelta(days=60)
 
-    seen_urls = {i["url"] for i in items}
-    seen_titles = [i["title"] for i in items]
-    new_items = []
-    threshold = CONFIG.get("similarity_threshold", 0.78)
-    max_new = CONFIG.get("max_items_per_run", 50)
+    by_url = {}
+    seen_titles = set()
 
-    for feed in CONFIG.get("rss_feeds", []):
-        if len(new_items) >= max_new:
-            break
-        parsed = feedparser.parse(feed["url"])
-        for entry in parsed.entries:
-            if len(new_items) >= max_new:
-                break
-            url = getattr(entry, "link", "").strip()
-            title = getattr(entry, "title", "").strip()
-            summary = getattr(entry, "summary", "").strip()
-            combined = f"{title} {summary}"
+    for item in existing_items:
+        c_url = canonical_url(item["url"])
+        item["url"] = c_url
+        by_url[c_url] = item
+        nt = norm_title(item.get("title", ""))
+        if nt:
+            seen_titles.add(nt)
 
-            if not url or not title or url in seen_urls:
-                continue
-            if is_spanish(combined) or is_blocked(combined):
-                continue
-            if not has_relevance(combined):
-                continue
+    new_count = 0
+    dup_count = 0
+    paywall_count = 0
+    source_stats = []
 
-            if feed.get("lang") == "en":
-                title_pt = translate_to_pt(title)
-                summary_pt = translate_to_pt(re.sub(r"<[^>]+>", "", summary)[:280])
-                translated = True
-            else:
-                title_pt = title
-                summary_pt = re.sub(r"<[^>]+>", "", summary)[:280]
-                translated = False
+    for src in sources:
+        if not src.get("enabled", True):
+            continue
+        name = src["name"]
+        url_src = src["url"]
+        try:
+            feed = fetch_feed_with_headers(url_src)
+            entries = getattr(feed, "entries", []) or []
+            added_src = 0
+            for entry in entries[:50]:
+                raw_url = getattr(entry, "link", "").strip()
+                title = getattr(entry, "title", "").strip()
+                if not raw_url or not title:
+                    continue
 
-            if is_duplicate(title_pt, seen_titles, threshold):
-                continue
+                c_url = canonical_url(raw_url)
+                if is_paywalled(c_url, title, paywall_rules):
+                    paywall_count += 1
+                    continue
 
-            pub_dt = parse_date(entry)
-            if pub_dt < cutoff:
-                continue
+                nt = norm_title(title)
+                if c_url in by_url or (nt and nt in seen_titles):
+                    dup_count += 1
+                    continue
 
-            item_id = hashlib.sha256(url.encode("utf-8")).hexdigest()[:12]
-            new_items.append({
-                "id": item_id,
-                "title": title_pt,
-                "summary": summary_pt,
-                "url": url,
-                "source": feed["name"],
-                "category": classify(combined),
-                "published_at": pub_dt.isoformat(),
-                "lang": feed.get("lang", "pt"),
-                "translated": translated
-            })
-            seen_urls.add(url)
-            seen_titles.append(title_pt)
+                pub_dt = parse_entry_date(entry, now)
+                by_url[c_url] = {
+                    "id": make_id(c_url),
+                    "title": title,
+                    "url": c_url,
+                    "source": name,
+                    "category": src.get("category", "tech"),
+                    "published_at": pub_dt.isoformat(),
+                }
+                seen_titles.add(nt)
+                new_count += 1
+                added_src += 1
+            source_stats.append(f"{name}: {len(entries)} lidos / +{added_src}")
+        except Exception as exc:
+            source_stats.append(f"{name}: ERRO ({exc})")
 
-    all_items = new_items + items
-    all_items.sort(key=lambda x: x["published_at"], reverse=True)
+    all_items = sorted(by_url.values(), key=lambda x: x["published_at"], reverse=True)
 
-    payload = {
-        "updated_at": datetime.now(timezone.utc).isoformat(),
-        "total_items": len(all_items),
-        "new_in_last_run": len(new_items),
-        "items": all_items
-    }
-    save_json(DATA_PATH, payload)
-    print(f"Atualizado com sucesso: {len(new_items)} novas notícias | {len(all_items)} total na base.")
+    active_items = []
+    archive_buckets = {}
+    for item in all_items:
+        try:
+            dt = datetime.fromisoformat(item["published_at"])
+        except ValueError:
+            dt = now
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        if dt >= cutoff_60d:
+            active_items.append(item)
+        else:
+            ym = dt.strftime("%Y-%m")
+            archive_buckets.setdefault(ym, []).append(item)
+
+    for ym, items in archive_buckets.items():
+        arc_path = ARCHIVE_DIR / f"{ym}.json"
+        existing_arc = load_json(arc_path, [])
+        arc_map = {canonical_url(it["url"]): it for it in existing_arc}
+        for it in items:
+            arc_map[canonical_url(it["url"])] = it
+        merged = sorted(arc_map.values(), key=lambda x: x["published_at"], reverse=True)
+        save_json(arc_path, merged)
+
+    archive_months = sorted([p.stem for p in ARCHIVE_DIR.glob("*.json")], reverse=True)
+    save_json(ARCHIVE_INDEX_FILE, {"months": archive_months})
+
+    save_json(FEED_FILE, {
+        "updated_at": now.isoformat(),
+        "new_items": new_count,
+        "dup_filtered": dup_count,
+        "paywall_filtered": paywall_count,
+        "items": active_items,
+    })
+
+    print(" | ".join(source_stats))
+    print(
+        f"RESUMO: +{new_count} novas | {dup_count} dup | {paywall_count} paywall | "
+        f"{len(active_items)} ativas (60d)"
+    )
 
 
 if __name__ == "__main__":
